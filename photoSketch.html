@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo Sketcher</title>
+    <!-- Tailwind CSS CDN for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom font and scroll behavior */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        /* Custom styles for the slider tracks */
+        input[type="range"]::-webkit-slider-runnable-track {
+            background: #d1d5db; /* gray-300 */
+            border-radius: 9999px;
+            height: 8px;
+        }
+        input[type="range"]::-moz-range-track {
+            background: #d1d5db;
+            border-radius: 9999px;
+            height: 8px;
+        }
+        /* Custom styles for the slider thumbs */
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #3b82f6; /* blue-500 */
+            cursor: pointer;
+            border-radius: 50%;
+            margin-top: -4px;
+            transition: background-color 0.2s ease-in-out;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: #3b82f6;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: background-color 0.2s ease-in-out;
+        }
+        .main-card-transition {
+            transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex flex-col items-center justify-center min-h-screen p-4">
+
+    <!-- Main Container -->
+    <div class="bg-white p-6 md:p-10 rounded-xl shadow-lg w-full max-w-2xl text-center main-card-transition">
+        
+        <!-- App Title -->
+        <h1 class="text-3xl font-bold text-gray-800 mb-4">Photo Sketcher</h1>
+        <p class="text-gray-600 mb-6">Fine-tune your sketch and download the result.</p>
+        
+        <!-- Controls -->
+        <div class="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4 mb-6">
+            <label for="imageLoader" class="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-lg transition-colors shadow-md">
+                Choose Photo
+            </label>
+            <!-- Hidden file input -->
+            <input type="file" id="imageLoader" class="hidden" accept="image/*">
+            
+            <button id="sketchBtn" class="bg-green-600 hover:bg-green-700 text-white font-medium py-3 px-6 rounded-lg transition-colors shadow-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-50">
+                Sketchify
+            </button>
+            <button id="findEdgesBtn" class="bg-purple-600 hover:bg-purple-700 text-white font-medium py-3 px-6 rounded-lg transition-colors shadow-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-opacity-50">
+                Find Edges
+            </button>
+            <button id="downloadBtn" class="bg-yellow-600 hover:bg-yellow-700 text-white font-medium py-3 px-6 rounded-lg transition-colors shadow-md focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 opacity-50 cursor-not-allowed" disabled>
+                Download Sketch
+            </button>
+        </div>
+
+        <!-- Advanced Controls -->
+        <div class="w-full flex flex-col items-center space-y-4 mb-6">
+            <div class="w-full">
+                <label for="blurRadius" class="block text-sm font-medium text-gray-700">Gaussian Blur Radius: <span id="blurValue">5</span></label>
+                <input type="range" id="blurRadius" min="1" max="20" value="5" class="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gray-300 transition-colors">
+            </div>
+            <div class="w-full">
+                <label for="invertAmount" class="block text-sm font-medium text-gray-700">Invert Strength: <span id="invertValue">100</span>%</label>
+                <input type="range" id="invertAmount" min="0" max="100" value="100" class="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gray-300 transition-colors">
+            </div>
+            <div class="w-full">
+                <label for="edgeThreshold" class="block text-sm font-medium text-gray-700">Edge Threshold: <span id="edgeThresholdValue">50</span></label>
+                <input type="range" id="edgeThreshold" min="10" max="200" value="50" class="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gray-300 transition-colors">
+            </div>
+        </div>
+        
+        <!-- Canvas for image display and manipulation -->
+        <div class="relative mt-8 border-2 border-dashed border-gray-300 rounded-lg overflow-hidden flex items-center justify-center p-2 bg-gray-50 transition-all duration-300 ease-in-out">
+            <canvas id="sketchCanvas" class="w-full h-auto"></canvas>
+            <!-- Loading Spinner for Canvas -->
+            <div id="loadingIndicator" class="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75 z-10 hidden transition-opacity duration-300">
+                <svg class="animate-spin h-10 w-10 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Message Box -->
+        <div id="messageBox" class="mt-4 p-4 text-sm text-yellow-700 bg-yellow-100 rounded-lg hidden transition-all duration-300 ease-in-out">
+            Please load an image first.
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get references to DOM elements
+            const imageLoader = document.getElementById('imageLoader');
+            const sketchBtn = document.getElementById('sketchBtn');
+            const findEdgesBtn = document.getElementById('findEdgesBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const canvas = document.getElementById('sketchCanvas');
+            const ctx = canvas.getContext('2d');
+            const messageBox = document.getElementById('messageBox');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const blurRadiusInput = document.getElementById('blurRadius');
+            const invertAmountInput = document.getElementById('invertAmount');
+            const edgeThresholdInput = document.getElementById('edgeThreshold');
+            const blurValueSpan = document.getElementById('blurValue');
+            const invertValueSpan = document.getElementById('invertValue');
+            const edgeThresholdValueSpan = document.getElementById('edgeThresholdValue');
+            
+            let originalImage = null;
+
+            // Update slider value displays
+            blurRadiusInput.addEventListener('input', () => {
+                blurValueSpan.textContent = blurRadiusInput.value;
+            });
+            invertAmountInput.addEventListener('input', () => {
+                invertValueSpan.textContent = invertAmountInput.value;
+            });
+            edgeThresholdInput.addEventListener('input', () => {
+                edgeThresholdValueSpan.textContent = edgeThresholdInput.value;
+            });
+
+            // Function to show a message in the UI
+            function showMessage(msg) {
+                messageBox.textContent = msg;
+                messageBox.classList.remove('hidden');
+            }
+
+            // Function to hide the message box
+            function hideMessage() {
+                messageBox.classList.add('hidden');
+            }
+
+            // Function to show the loading spinner
+            function showLoading(element) {
+                element.classList.remove('hidden');
+            }
+
+            // Function to hide the loading spinner
+            function hideLoading(element) {
+                element.classList.add('hidden');
+            }
+
+            // Event listener for when an image is selected
+            imageLoader.addEventListener('change', (e) => {
+                try {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            // Set canvas dimensions to match the image
+                            canvas.width = img.width;
+                            canvas.height = img.height;
+                            // Store the original image
+                            originalImage = img;
+                            // Draw the image onto the canvas
+                            ctx.drawImage(originalImage, 0, 0);
+                            hideMessage();
+                            // Reset download button
+                            downloadBtn.disabled = true;
+                            downloadBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                        };
+                        img.src = event.target.result;
+                    };
+                    reader.readAsDataURL(e.target.files[0]);
+                } catch (error) {
+                    showMessage("Failed to load image. Please try again.");
+                    console.error("Image loading error:", error);
+                }
+            });
+
+            // Function to apply a Gaussian blur to image data
+            function applyGaussianBlur(imageData, radius) {
+                const data = imageData.data;
+                const width = imageData.width;
+                const height = imageData.height;
+
+                const getPixel = (x, y) => {
+                    x = Math.max(0, Math.min(width - 1, x));
+                    y = Math.max(0, Math.min(height - 1, y));
+                    return (y * width + x) * 4;
+                };
+
+                const blurredData = new Uint8ClampedArray(data.length);
+                const kernel = [];
+                let sum = 0;
+                
+                // Create a 1D Gaussian kernel
+                for (let i = -radius; i <= radius; i++) {
+                    const g = Math.exp(- (i * i) / (2 * (radius / 3) * (radius / 3)));
+                    kernel.push(g);
+                    sum += g;
+                }
+                for (let i = 0; i < kernel.length; i++) {
+                    kernel[i] /= sum;
+                }
+                
+                // Apply horizontal pass
+                let temp_data = new Uint8ClampedArray(data.length);
+                for (let y = 0; y < height; y++) {
+                    for (let x = 0; x < width; x++) {
+                        let r = 0, g = 0, b = 0;
+                        for (let i = -radius; i <= radius; i++) {
+                            const pixelIndex = getPixel(x + i, y);
+                            r += data[pixelIndex] * kernel[i + radius];
+                            g += data[pixelIndex + 1] * kernel[i + radius];
+                            b += data[pixelIndex + 2] * kernel[i + radius];
+                        }
+                        const index = getPixel(x, y);
+                        temp_data[index] = r;
+                        temp_data[index + 1] = g;
+                        temp_data[index + 2] = b;
+                        temp_data[index + 3] = data[index + 3];
+                    }
+                }
+
+                // Apply vertical pass
+                for (let y = 0; y < height; y++) {
+                    for (let x = 0; x < width; x++) {
+                        let r = 0, g = 0, b = 0;
+                        for (let i = -radius; i <= radius; i++) {
+                            const pixelIndex = getPixel(x, y + i);
+                            r += temp_data[pixelIndex] * kernel[i + radius];
+                            g += temp_data[pixelIndex + 1] * kernel[i + radius];
+                            b += temp_data[pixelIndex + 2] * kernel[i + radius];
+                        }
+                        const index = getPixel(x, y);
+                        blurredData[index] = r;
+                        blurredData[index + 1] = g;
+                        blurredData[index + 2] = b;
+                        blurredData[index + 3] = data[index + 3];
+                    }
+                }
+
+                return new ImageData(blurredData, width, height);
+            }
+
+            // Event listener for the "Sketchify" button
+            sketchBtn.addEventListener('click', async () => {
+                if (!originalImage) {
+                    showMessage("Please load an image first.");
+                    return;
+                }
+
+                showLoading(loadingIndicator);
+                downloadBtn.disabled = true;
+                downloadBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+                // To prevent UI freeze, run the heavy processing in a timeout
+                setTimeout(() => {
+                    try {
+                        // Redraw the original image to reset the canvas
+                        ctx.drawImage(originalImage, 0, 0, canvas.width, canvas.height);
+                        let imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                        let data = imageData.data;
+                        
+                        // Create a grayscale version of the image
+                        const grayscaleData = new Uint8ClampedArray(data.length);
+                        for (let i = 0; i < data.length; i += 4) {
+                            const avg = (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114);
+                            grayscaleData[i] = avg;     // Red
+                            grayscaleData[i + 1] = avg; // Green
+                            grayscaleData[i + 2] = avg; // Blue
+                            grayscaleData[i + 3] = data[i + 3];
+                        }
+
+                        // Create an inverted version of the grayscale image
+                        const invertedData = new Uint8ClampedArray(grayscaleData.length);
+                        const invertAmount = invertAmountInput.value / 100;
+                        for (let i = 0; i < grayscaleData.length; i += 4) {
+                            invertedData[i] = 255 - grayscaleData[i] * invertAmount;
+                            invertedData[i + 1] = 255 - grayscaleData[i + 1] * invertAmount;
+                            invertedData[i + 2] = 255 - grayscaleData[i + 2] * invertAmount;
+                            invertedData[i + 3] = grayscaleData[i + 3];
+                        }
+                        
+                        // Create a temporary ImageData object for the inverted data
+                        const invertedImageData = new ImageData(invertedData, canvas.width, canvas.height);
+
+                        // Apply the Gaussian blur filter
+                        const blurRadius = parseInt(blurRadiusInput.value, 10);
+                        const blurredImageData = applyGaussianBlur(invertedImageData, blurRadius);
+                        const blurredData = blurredImageData.data;
+
+                        // Apply Color Dodge blend mode
+                        const finalData = new Uint8ClampedArray(data.length);
+                        for (let i = 0; i < data.length; i += 4) {
+                            const base_r = grayscaleData[i];
+                            const blend_r = blurredData[i];
+                            const final_r = (blend_r === 255) ? 255 : Math.min(255, (base_r / (255 - blend_r)) * 255);
+                            
+                            const base_g = grayscaleData[i + 1];
+                            const blend_g = blurredData[i + 1];
+                            const final_g = (blend_g === 255) ? 255 : Math.min(255, (base_g / (255 - blend_g)) * 255);
+                            
+                            const base_b = grayscaleData[i + 2];
+                            const blend_b = blurredData[i + 2];
+                            const final_b = (blend_b === 255) ? 255 : Math.min(255, (base_b / (255 - blend_b)) * 255);
+                            
+                            finalData[i] = final_r;
+                            finalData[i + 1] = final_g;
+                            finalData[i + 2] = final_b;
+                            finalData[i + 3] = data[i + 3]; // Alpha channel
+                        }
+                        
+                        // Create a new ImageData object and put it on the canvas
+                        const finalImageData = new ImageData(finalData, canvas.width, canvas.height);
+                        ctx.putImageData(finalImageData, 0, 0);
+
+                    } catch (error) {
+                        showMessage("An error occurred during processing. Please try a different image.");
+                        console.error("Processing error:", error);
+                    } finally {
+                        hideLoading(loadingIndicator);
+                        downloadBtn.disabled = false;
+                        downloadBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    }
+                }, 10); // Use a small timeout to allow UI to update
+            });
+
+            // Event listener for the "Find Edges" button
+            findEdgesBtn.addEventListener('click', () => {
+                if (!originalImage) {
+                    showMessage("Please load an image first.");
+                    return;
+                }
+                
+                showLoading(loadingIndicator);
+                downloadBtn.disabled = true;
+                downloadBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+                setTimeout(() => {
+                    try {
+                        // Redraw the original image to get fresh data
+                        ctx.drawImage(originalImage, 0, 0, canvas.width, canvas.height);
+                        let imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                        let data = imageData.data;
+                        const width = canvas.width;
+                        const height = canvas.height;
+
+                        // First, convert to grayscale and apply Gaussian blur for noise reduction
+                        const grayscaleData = new Uint8ClampedArray(data.length);
+                        for (let i = 0; i < data.length; i += 4) {
+                            const avg = (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114);
+                            grayscaleData[i] = avg;
+                            grayscaleData[i + 1] = avg;
+                            grayscaleData[i + 2] = avg;
+                            grayscaleData[i + 3] = data[i + 3];
+                        }
+                        const blurredImageData = applyGaussianBlur(new ImageData(grayscaleData, width, height), parseInt(blurRadiusInput.value, 10));
+                        const blurredData = blurredImageData.data;
+
+                        // Sobel Operators
+                        const sobelX = [
+                            [-1, 0, 1],
+                            [-2, 0, 2],
+                            [-1, 0, 1]
+                        ];
+                        const sobelY = [
+                            [-1, -2, -1],
+                            [0, 0, 0],
+                            [1, 2, 1]
+                        ];
+
+                        const edgeData = new Uint8ClampedArray(data.length);
+
+                        for (let y = 1; y < height - 1; y++) {
+                            for (let x = 1; x < width - 1; x++) {
+                                let gx = 0;
+                                let gy = 0;
+                                
+                                for (let i = -1; i <= 1; i++) {
+                                    for (let j = -1; j <= 1; j++) {
+                                        const pixelIndex = ((y + i) * width + (x + j)) * 4;
+                                        const pixelValue = blurredData[pixelIndex];
+                                        gx += pixelValue * sobelX[i + 1][j + 1];
+                                        gy += pixelValue * sobelY[i + 1][j + 1];
+                                    }
+                                }
+
+                                const magnitude = Math.sqrt(gx * gx + gy * gy);
+                                const threshold = parseInt(edgeThresholdInput.value, 10);
+                                const finalColor = (magnitude > threshold) ? 255 : 0;
+                                const invertedFinalColor = 255 - finalColor;
+                                const invertAmount = invertAmountInput.value / 100;
+
+                                const index = (y * width + x) * 4;
+                                edgeData[index] = invertedFinalColor * invertAmount;
+                                edgeData[index + 1] = invertedFinalColor * invertAmount;
+                                edgeData[index + 2] = invertedFinalColor * invertAmount;
+                                edgeData[index + 3] = 255;
+                            }
+                        }
+
+                        ctx.putImageData(new ImageData(edgeData, width, height), 0, 0);
+
+                    } catch (error) {
+                        showMessage("An error occurred during edge detection. Please try a different image.");
+                        console.error("Edge detection error:", error);
+                    } finally {
+                        hideLoading(loadingIndicator);
+                        downloadBtn.disabled = false;
+                        downloadBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    }
+                }, 10);
+            });
+
+            // Event listener for the "Download" button
+            downloadBtn.addEventListener('click', () => {
+                // Get the image data from the canvas as a data URL
+                const dataURL = canvas.toDataURL('image/png');
+                
+                // Create a temporary link element
+                const link = document.createElement('a');
+                link.href = dataURL;
+                link.download = 'sketch.png'; // Set the download filename
+                
+                // Append the link to the body and click it to trigger the download
+                document.body.appendChild(link);
+                link.click();
+                
+                // Clean up the temporary link
+                document.body.removeChild(link);
+            });
+        });
+    </script>
+</body>
+</html>
