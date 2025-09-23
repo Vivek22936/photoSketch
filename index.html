@@ -6,9 +6,11 @@
     <title>Photo Sketcher</title>
     <!-- Tailwind CSS CDN for styling -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         /* Custom font and scroll behavior */
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
         body {
             font-family: 'Inter', sans-serif;
             -webkit-font-smoothing: antialiased;
@@ -52,69 +54,145 @@
 </head>
 <body class="bg-gray-100 flex flex-col items-center justify-center min-h-screen p-4">
 
-    <!-- Main Container -->
-    <div class="bg-white p-6 md:p-10 rounded-xl shadow-lg w-full max-w-2xl text-center main-card-transition">
-        
-        <!-- App Title -->
-        <h1 class="text-3xl font-bold text-gray-800 mb-4">Photo Sketcher</h1>
-        <p class="text-gray-600 mb-6">Fine-tune your sketch and download the result.</p>
-        
-        <!-- Controls -->
-        <div class="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4 mb-6">
-            <label for="imageLoader" class="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-lg transition-colors shadow-md">
-                Choose Photo
-            </label>
-            <!-- Hidden file input -->
-            <input type="file" id="imageLoader" class="hidden" accept="image/*">
+    <!-- Login Container -->
+    <div id="loginContainer" class="bg-white p-8 rounded-2xl shadow-xl border border-gray-200 w-full max-w-sm main-card-transition">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Welcome Back!</h1>
+            <p class="text-gray-500">Sign in to your account to use the app</p>
+        </div>
+
+        <form id="loginForm" class="space-y-6">
+            <div>
+                <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email address</label>
+                <div class="mt-1">
+                    <input id="email" name="email" type="email" autocomplete="email" required
+                           class="appearance-none block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm transition duration-150 ease-in-out">
+                </div>
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                <div class="mt-1">
+                    <input id="password" name="password" type="password" autocomplete="current-password" required
+                           class="appearance-none block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm transition duration-150 ease-in-out">
+                </div>
+            </div>
+
+            <div>
+                <button type="submit"
+                        class="w-full flex justify-center py-2 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out">
+                    Sign in
+                </button>
+            </div>
+        </form>
+
+        <p id="messageBoxLogin" class="mt-6 text-center text-sm font-medium hidden">
+        </p>
+    </div>
+
+    <!-- Photo Sketcher Container (Initially hidden) -->
+    <div id="photoSketcherContainer" class="hidden w-full max-w-2xl text-center main-card-transition">
+        <div class="bg-white p-6 md:p-10 rounded-xl shadow-lg w-full border border-gray-200">
+            <!-- App Title -->
+            <h1 class="text-3xl font-bold text-gray-800 mb-4">Photo Sketcher</h1>
+            <p class="text-gray-600 mb-6">Fine-tune your sketch and download the result. Try it with a photo or use the placeholder below!</p>
             
-            <button id="sketchBtn" class="bg-green-600 hover:bg-green-700 text-white font-medium py-3 px-6 rounded-lg transition-colors shadow-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-50">
-                Sketchify
-            </button>
-            <button id="findEdgesBtn" class="bg-purple-600 hover:bg-purple-700 text-white font-medium py-3 px-6 rounded-lg transition-colors shadow-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-opacity-50">
-                Find Edges
-            </button>
-            <button id="downloadBtn" class="bg-yellow-600 hover:bg-yellow-700 text-white font-medium py-3 px-6 rounded-lg transition-colors shadow-md focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 opacity-50 cursor-not-allowed" disabled>
-                Download Sketch
-            </button>
-        </div>
+            <!-- Controls -->
+            <div class="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4 mb-6">
+                <label for="imageLoader" class="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-lg transition-colors shadow-md">
+                    Choose Photo
+                </label>
+                <!-- Hidden file input -->
+                <input type="file" id="imageLoader" class="hidden" accept="image/*">
+                
+                <button id="sketchBtn" class="bg-green-600 hover:bg-green-700 text-white font-medium py-3 px-6 rounded-lg transition-colors shadow-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-50">
+                    Sketchify
+                </button>
+                <button id="findEdgesBtn" class="bg-purple-600 hover:bg-purple-700 text-white font-medium py-3 px-6 rounded-lg transition-colors shadow-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-opacity-50">
+                    Find Edges
+                </button>
+                <button id="downloadBtn" class="bg-yellow-600 hover:bg-yellow-700 text-white font-medium py-3 px-6 rounded-lg transition-colors shadow-md focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 opacity-50 cursor-not-allowed" disabled>
+                    Download Sketch
+                </button>
+            </div>
 
-        <!-- Advanced Controls -->
-        <div class="w-full flex flex-col items-center space-y-4 mb-6">
-            <div class="w-full">
-                <label for="blurRadius" class="block text-sm font-medium text-gray-700">Gaussian Blur Radius: <span id="blurValue">5</span></label>
-                <input type="range" id="blurRadius" min="1" max="20" value="5" class="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gray-300 transition-colors">
+            <!-- Advanced Controls -->
+            <div class="w-full flex flex-col items-center space-y-4 mb-6">
+                <div class="w-full">
+                    <label for="blurRadius" class="block text-sm font-medium text-gray-700">Gaussian Blur Radius: <span id="blurValue">5</span></label>
+                    <input type="range" id="blurRadius" min="1" max="20" value="5" class="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gray-300 transition-colors">
+                </div>
+                <div class="w-full">
+                    <label for="invertAmount" class="block text-sm font-medium text-gray-700">Invert Strength: <span id="invertValue">100</span>%</label>
+                    <input type="range" id="invertAmount" min="0" max="100" value="100" class="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gray-300 transition-colors">
+                </div>
+                <div class="w-full">
+                    <label for="edgeThreshold" class="block text-sm font-medium text-gray-700">Edge Threshold: <span id="edgeThresholdValue">50</span></label>
+                    <input type="range" id="edgeThreshold" min="10" max="200" value="50" class="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gray-300 transition-colors">
+                </div>
             </div>
-            <div class="w-full">
-                <label for="invertAmount" class="block text-sm font-medium text-gray-700">Invert Strength: <span id="invertValue">100</span>%</label>
-                <input type="range" id="invertAmount" min="0" max="100" value="100" class="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gray-300 transition-colors">
+            
+            <!-- Canvas for image display and manipulation -->
+            <div class="relative mt-8 border-2 border-dashed border-gray-300 rounded-lg overflow-hidden flex items-center justify-center p-2 bg-gray-50 transition-all duration-300 ease-in-out">
+                <canvas id="sketchCanvas" class="w-full h-auto"></canvas>
+                <!-- Loading Spinner for Canvas -->
+                <div id="loadingIndicator" class="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75 z-10 hidden transition-opacity duration-300">
+                    <svg class="animate-spin h-10 w-10 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                </div>
             </div>
-            <div class="w-full">
-                <label for="edgeThreshold" class="block text-sm font-medium text-gray-700">Edge Threshold: <span id="edgeThresholdValue">50</span></label>
-                <input type="range" id="edgeThreshold" min="10" max="200" value="50" class="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gray-300 transition-colors">
-            </div>
-        </div>
-        
-        <!-- Canvas for image display and manipulation -->
-        <div class="relative mt-8 border-2 border-dashed border-gray-300 rounded-lg overflow-hidden flex items-center justify-center p-2 bg-gray-50 transition-all duration-300 ease-in-out">
-            <canvas id="sketchCanvas" class="w-full h-auto"></canvas>
-            <!-- Loading Spinner for Canvas -->
-            <div id="loadingIndicator" class="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75 z-10 hidden transition-opacity duration-300">
-                <svg class="animate-spin h-10 w-10 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-            </div>
-        </div>
 
-        <!-- Message Box -->
-        <div id="messageBox" class="mt-4 p-4 text-sm text-yellow-700 bg-yellow-100 rounded-lg hidden transition-all duration-300 ease-in-out">
-            Please load an image first.
+            <!-- Message Box -->
+            <div id="messageBox" class="mt-4 p-4 text-sm text-yellow-700 bg-yellow-100 rounded-lg hidden transition-all duration-300 ease-in-out">
+                Please load an image first.
+            </div>
         </div>
     </div>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // Get references to DOM elements
+            // --- Login Logic ---
+            const loginForm = document.getElementById('loginForm');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const messageBoxLogin = document.getElementById('messageBoxLogin');
+            const loginContainer = document.getElementById('loginContainer');
+            const photoSketcherContainer = document.getElementById('photoSketcherContainer');
+
+            // Function to show a message in the login UI
+            function showMessageLogin(msg, colorClass) {
+                messageBoxLogin.textContent = msg;
+                messageBoxLogin.className = `mt-6 text-center text-sm font-medium block ${colorClass}`;
+                setTimeout(() => {
+                    messageBoxLogin.classList.add('hidden');
+                }, 3000);
+            }
+
+            // Event listener for login form submission
+            loginForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                if (!emailInput.value || !passwordInput.value) {
+                    showMessageLogin("Please enter both email and password.", "text-red-600");
+                    return;
+                }
+                const email = emailInput.value;
+                const password = passwordInput.value;
+                if (email === "test@example.com" && password === "password") {
+                    showMessageLogin("Login successful! Loading application...", "text-green-600");
+                    // Hide login container and show the main app
+                    loginContainer.classList.add('hidden');
+                    photoSketcherContainer.classList.remove('hidden');
+                    
+                    // Since the app is now visible, load the default image
+                    loadDefaultImage();
+                } else {
+                    showMessageLogin("Invalid email or password.", "text-red-600");
+                }
+            });
+
+            // --- Photo Sketcher Logic ---
             const imageLoader = document.getElementById('imageLoader');
             const sketchBtn = document.getElementById('sketchBtn');
             const findEdgesBtn = document.getElementById('findEdgesBtn');
@@ -163,10 +241,30 @@
             function hideLoading(element) {
                 element.classList.add('hidden');
             }
+            
+            // Function to load a default placeholder image
+            function loadDefaultImage() {
+                const img = new Image();
+                img.crossOrigin = 'Anonymous'; // Required for canvas to avoid tainting
+                img.onload = () => {
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    originalImage = img;
+                    ctx.drawImage(originalImage, 0, 0);
+                    hideMessage();
+                    downloadBtn.disabled = true;
+                    downloadBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                };
+                img.onerror = () => {
+                    showMessage("Failed to load default image. Please try uploading your own.");
+                };
+                img.src = 'https://placehold.co/800x600/b0b0b0/ffffff?text=Upload+Your+Image';
+            }
 
             // Event listener for when an image is selected
             imageLoader.addEventListener('change', (e) => {
                 try {
+                    if (!e.target.files.length) return;
                     const reader = new FileReader();
                     reader.onload = (event) => {
                         const img = new Image();
@@ -197,20 +295,21 @@
                 const data = imageData.data;
                 const width = imageData.width;
                 const height = imageData.height;
-
+                const blurredData = new Uint8ClampedArray(data.length);
+                
+                // Helper function to get pixel index safely
                 const getPixel = (x, y) => {
                     x = Math.max(0, Math.min(width - 1, x));
                     y = Math.max(0, Math.min(height - 1, y));
                     return (y * width + x) * 4;
                 };
 
-                const blurredData = new Uint8ClampedArray(data.length);
+                // Create a 1D Gaussian kernel
                 const kernel = [];
                 let sum = 0;
-                
-                // Create a 1D Gaussian kernel
+                const sigma = radius / 3;
                 for (let i = -radius; i <= radius; i++) {
-                    const g = Math.exp(- (i * i) / (2 * (radius / 3) * (radius / 3)));
+                    const g = Math.exp(-(i * i) / (2 * sigma * sigma));
                     kernel.push(g);
                     sum += g;
                 }
@@ -222,36 +321,38 @@
                 let temp_data = new Uint8ClampedArray(data.length);
                 for (let y = 0; y < height; y++) {
                     for (let x = 0; x < width; x++) {
-                        let r = 0, g = 0, b = 0;
+                        let r = 0, g = 0, b = 0, a = 0;
                         for (let i = -radius; i <= radius; i++) {
                             const pixelIndex = getPixel(x + i, y);
                             r += data[pixelIndex] * kernel[i + radius];
                             g += data[pixelIndex + 1] * kernel[i + radius];
                             b += data[pixelIndex + 2] * kernel[i + radius];
+                            a += data[pixelIndex + 3] * kernel[i + radius];
                         }
                         const index = getPixel(x, y);
                         temp_data[index] = r;
                         temp_data[index + 1] = g;
                         temp_data[index + 2] = b;
-                        temp_data[index + 3] = data[index + 3];
+                        temp_data[index + 3] = a;
                     }
                 }
 
                 // Apply vertical pass
                 for (let y = 0; y < height; y++) {
                     for (let x = 0; x < width; x++) {
-                        let r = 0, g = 0, b = 0;
+                        let r = 0, g = 0, b = 0, a = 0;
                         for (let i = -radius; i <= radius; i++) {
                             const pixelIndex = getPixel(x, y + i);
                             r += temp_data[pixelIndex] * kernel[i + radius];
                             g += temp_data[pixelIndex + 1] * kernel[i + radius];
                             b += temp_data[pixelIndex + 2] * kernel[i + radius];
+                            a += temp_data[pixelIndex + 3] * kernel[i + radius];
                         }
                         const index = getPixel(x, y);
                         blurredData[index] = r;
                         blurredData[index + 1] = g;
                         blurredData[index + 2] = b;
-                        blurredData[index + 3] = data[index + 3];
+                        blurredData[index + 3] = a;
                     }
                 }
 
@@ -281,7 +382,7 @@
                         const grayscaleData = new Uint8ClampedArray(data.length);
                         for (let i = 0; i < data.length; i += 4) {
                             const avg = (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114);
-                            grayscaleData[i] = avg;     // Red
+                            grayscaleData[i] = avg;      // Red
                             grayscaleData[i + 1] = avg; // Green
                             grayscaleData[i + 2] = avg; // Blue
                             grayscaleData[i + 3] = data[i + 3];
@@ -291,9 +392,10 @@
                         const invertedData = new Uint8ClampedArray(grayscaleData.length);
                         const invertAmount = invertAmountInput.value / 100;
                         for (let i = 0; i < grayscaleData.length; i += 4) {
-                            invertedData[i] = 255 - grayscaleData[i] * invertAmount;
-                            invertedData[i + 1] = 255 - grayscaleData[i + 1] * invertAmount;
-                            invertedData[i + 2] = 255 - grayscaleData[i + 2] * invertAmount;
+                            const value = 255 - grayscaleData[i];
+                            invertedData[i] = value * invertAmount + grayscaleData[i] * (1 - invertAmount);
+                            invertedData[i + 1] = value * invertAmount + grayscaleData[i + 1] * (1 - invertAmount);
+                            invertedData[i + 2] = value * invertAmount + grayscaleData[i + 2] * (1 - invertAmount);
                             invertedData[i + 3] = grayscaleData[i + 3];
                         }
                         
@@ -408,9 +510,9 @@
                                 const invertAmount = invertAmountInput.value / 100;
 
                                 const index = (y * width + x) * 4;
-                                edgeData[index] = invertedFinalColor * invertAmount;
-                                edgeData[index + 1] = invertedFinalColor * invertAmount;
-                                edgeData[index + 2] = invertedFinalColor * invertAmount;
+                                edgeData[index] = invertedFinalColor * invertAmount + (1 - invertAmount) * 255;
+                                edgeData[index + 1] = invertedFinalColor * invertAmount + (1 - invertAmount) * 255;
+                                edgeData[index + 2] = invertedFinalColor * invertAmount + (1 - invertAmount) * 255;
                                 edgeData[index + 3] = 255;
                             }
                         }
